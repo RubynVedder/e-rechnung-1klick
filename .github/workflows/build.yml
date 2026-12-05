@@ -41,8 +41,6 @@ jobs:
           --collect-data facturx --collect-data iso4217 run.py
       - name: Fertiges Programm testen (erstellen + prüfen)
         shell: pwsh
-        env:
-          PYTHONIOENCODING: utf-8
         run: |
           $env:ZF1_DATEN = "$env:RUNNER_TEMP\zf1"
           ./dist/E-Rechnung-1-Klick.exe erstellen beispiel/beispiel_rechnung.json

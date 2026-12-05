@@ -8,7 +8,18 @@ import json
 import sys
 
 
+def _utf8_ausgabe():
+    """Windows nutzt bei umgeleiteter Ausgabe oft cp1252 – dort fehlen ✔ und 🟢. Immer UTF-8 schreiben,
+    nicht darstellbare Zeichen ersetzen statt abzustürzen."""
+    for strom in (sys.stdout, sys.stderr):
+        try:
+            strom.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def main(argv=None):
+    _utf8_ausgabe()
     argv = argv if argv is not None else sys.argv[1:]
     if not argv or argv[0].startswith("--"):
         from .server import main as gui

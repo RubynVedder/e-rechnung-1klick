@@ -219,6 +219,15 @@ def main():
     check("Einstellungen liegen als lesbare JSON-Datei vor",
           json.load(open(store.DATEI, encoding="utf-8"))["verkaeufer"]["name"] == VERK["name"])
 
+    probe = os.path.join(TMP, "probe.pdf")
+    with open(probe, "wb") as fh:
+        fh.write(muster["19 % und 7 %"])
+    lauf = subprocess.run([sys.executable, "-m", "zugferd1click", "pruefen", probe], capture_output=True,
+                          cwd=os.path.dirname(os.path.abspath(__file__)),
+                          env=dict(os.environ, PYTHONIOENCODING="cp1252"))
+    check("Ausgabe in alte Windows-Zeichentabelle (cp1252) umgeleitet: kein Absturz",
+          lauf.returncode == 0 and b"GRUEN" in lauf.stdout, f"rc={lauf.returncode}")
+
     section("5 · Lokale Oberfläche")
     port = None
     proc = subprocess.Popen([sys.executable, "-u", "-m", "zugferd1click", "--kein-browser"], cwd=os.path.dirname(

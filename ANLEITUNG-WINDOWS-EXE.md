@@ -48,7 +48,7 @@ py -3.12 -m venv .venv
 $env:PYTHONIOENCODING = "utf-8"
 .\.venv\Scripts\python selftest.py
 ```
-**Richtig ist genau:** letzte Zeile `55/55 Prüfungen bestanden`. Davor steht im Abschnitt 6 die Zeile
+**Richtig ist genau:** letzte Zeile `56/56 Prüfungen bestanden`. Davor steht im Abschnitt 6 die Zeile
 `– übersprungen (mit --offiziell starten)` – das ist gewollt und zählt nicht mit. Jede andere
 Zahl (z. B. 54/55) = anhalten und melden.
 
@@ -139,6 +139,6 @@ Prüfen, dass der Link die .exe liefert (Statuscode 200 nach Weiterleitung):
 
 ## 8 · Rückmeldung an Rubyn
 
-Kurz zusammenfassen: Selbsttest (55/55?), Größe und SHA-256 der .exe, Ergebnis Schritt 4 und 6,
+Kurz zusammenfassen: Selbsttest (56/56?), Größe und SHA-256 der .exe, Ergebnis Schritt 4 und 6,
 Rubyns Bestätigung zu Schritt 5, Link zum Release. Rubyn gibt das an Claude Code (Linux) weiter; dort
 wird die Download-Seite auf „Windows-Version verfügbar“ umgestellt.
