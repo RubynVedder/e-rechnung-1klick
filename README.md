@@ -21,7 +21,7 @@ eingebettet. Jede Buchhaltungssoftware kann sie automatisch einlesen.
 
 **👉 [Download-Seite](https://rubynvedder.github.io/e-rechnung-1klick/)**
 
-- **Windows ohne Python:** `E-Rechnung-1-Klick.exe` – **folgt in Kürze**.
+- **Windows ohne Python:** [`E-Rechnung-1-Klick.exe`](https://github.com/RubynVedder/e-rechnung-1klick/releases/latest/download/E-Rechnung-1-Klick.exe) herunterladen und doppelklicken. Bei SmartScreen-Warnung: „Weitere Informationen“ → „Trotzdem ausführen“. Prüfsumme: `E-Rechnung-1-Klick.exe.sha256` im Release.
 - **Linux / Mac / Windows mit Python:** `E-Rechnung-1-Klick.zip` herunterladen und entpacken, dann wie
   unten starten.
 
