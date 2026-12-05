@@ -1,0 +1,78 @@
+# E-Rechnung 1-Klick
+
+Gültige **E-Rechnungen (ZUGFeRD / EN 16931)** erstellen und prüfen – **kostenlos, ohne Konto,
+ohne Internet**. Für Handwerker, Selbstständige und kleine Betriebe.
+
+Sie tippen Ihre Rechnung in ein einfaches Formular, klicken auf **„E-Rechnung erstellen“** und
+bekommen eine PDF-Rechnung, die wie gewohnt aussieht – mit der maschinenlesbaren E-Rechnung
+eingebettet. Jede Buchhaltungssoftware kann sie automatisch einlesen.
+
+## Was es kann
+
+- **Rechnung erstellen:** Empfänger, Positionen, fertig. Rechnungsnummer wird automatisch hochgezählt,
+  Netto, Umsatzsteuer und Gesamtbetrag werden centgenau berechnet (19 %, 7 %, 0 %).
+- **Kleinunternehmer (§ 19 UStG):** Ein Haken in „Meine Daten“ – dann wird keine Umsatzsteuer
+  berechnet, und der Pflichthinweis steht automatisch auf der Rechnung.
+- **Rechnung prüfen:** Eine erhaltene E-Rechnung (PDF oder XML) hineinziehen. Sie sehen sofort:
+  🟢 gültig oder 🔴 Fehler – mit Erklärung in Klartext.
+- **Ihre Daten bleiben bei Ihnen:** Alles läuft auf Ihrem Rechner. Nichts wird hochgeladen.
+
+## Starten
+
+**Windows:** Doppelklick auf `start.bat`
+**Linux / Mac:** Doppelklick auf `start.sh` (oder im Terminal `./start.sh`)
+
+Der Browser öffnet sich mit der Oberfläche. Beim **allerersten Start** richtet sich das Programm
+einmalig ein und braucht dafür kurz Internet. Danach läuft es komplett offline.
+Voraussetzung: Python 3.10 oder neuer (Windows: von python.org, beim Installieren
+„Add Python to PATH“ anhaken).
+
+Beim ersten Mal unter **„Meine Daten“** einmal Name, Anschrift, Steuernummer und Bankverbindung
+eintragen. Ab dann nur noch Empfänger und Positionen tippen.
+
+Die fertigen Rechnungen liegen im Ordner `output/`.
+
+## Geprüft
+
+Der Selbsttest (`python selftest.py`) erzeugt Musterrechnungen, liest die eingebettete E-Rechnung
+wieder aus und prüft Beträge, Pflichtangaben und den Prüfer selbst mit absichtlich kaputten
+Rechnungen – 53 Prüfungen.
+
+Mit `python selftest.py --offiziell` werden die Musterrechnungen zusätzlich mit dem unabhängigen
+Open-Source-Prüfwerkzeug [Mustang](https://github.com/ZUGFeRD/mustangproject) gegengeprüft:
+PDF/A-3 und alle offiziellen EN-16931-Regeln. Alle Musterrechnungen bestehen
+(19 %/7 %, Kleinunternehmer, 40 Positionen auf mehreren Seiten, ohne Bankverbindung mit Leitweg-ID).
+
+## Gut zu wissen
+
+- **Wer muss E-Rechnungen schreiben?** Seit 2025 müssen Firmen E-Rechnungen *empfangen* können.
+  Ausstellen müssen sie größere Firmen ab 2027, fast alle ab 2028 – jeweils bei Rechnungen an andere
+  Firmen. Kleinunternehmer sind vom Ausstellen ausgenommen, dürfen aber.
+- **Behörden** verlangen oft das Format **XRechnung** mit einer Leitweg-ID. Dieses Werkzeug erzeugt
+  ZUGFeRD im Profil EN 16931; die Leitweg-ID kann eingetragen werden. Ob eine Behörde ZUGFeRD annimmt,
+  bitte dort erfragen.
+- **Ohne USt-IdNr.** wird Ihre Steuernummer zusätzlich als Verkäuferkennung eingetragen, weil die Norm
+  eine Kennung des Verkäufers verlangt.
+- **Nicht unterstützt:** Gutschriften, Rabatte/Zuschläge auf die ganze Rechnung, Fremdwährungen,
+  Rechnungen ins Ausland mit Steuerumkehr (Reverse Charge).
+- Der eingebaute Prüfer deckt die häufigsten Fehler ab (eingebettet, Aufbau, Pflichtangaben, Beträge),
+  aber nicht jede einzelne Regel der amtlichen Prüfung.
+
+## Ohne Gewähr
+
+Kostenloses Werkzeug, keine Steuerberatung. Bitte prüfen Sie Ihre Rechnungen im Zweifel mit Ihrer
+Steuerberatung.
+
+## Für Technik-Interessierte
+
+```
+python -m zugferd1click                        # Oberfläche
+python -m zugferd1click pruefen rechnung.pdf   # Prüfen im Terminal (0 = grün, 1 = gelb, 2 = rot)
+python -m zugferd1click erstellen daten.json   # Rechnung aus JSON
+```
+
+Aufbau: `model.py` (Berechnung mit Decimal), `xml_cii.py` (ZUGFeRD-XML, CII D16B),
+`pdf_render.py` (reportlab, PDF/A-3 mit eingebetteter Schrift und sRGB-Profil, Einbettung über
+[factur-x](https://github.com/akretion/factur-x)), `validate.py` (unabhängiger Prüfer),
+`server.py` (lokaler Server nur auf 127.0.0.1, mit Schutz gegen Zugriffe fremder Webseiten).
+Mitgeliefert: Schrift DejaVu Sans (freie Lizenz) und sRGB-Farbprofil (CC0), siehe `zugferd1click/assets/`.

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Rechnung 1-Klick</title>
+<style>
+:root{--g:#1f8a4c;--y:#b8860b;--r:#c0392b;--b:#1d5fa8;--bg:#f5f5f2;--line:#dcdcd6}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:#222}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 24px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header small{color:#666}
+nav{display:flex;gap:6px;margin-left:auto}
+nav button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.on{background:var(--b);color:#fff;border-color:var(--b)}
+main{max-width:980px;margin:22px auto;padding:0 16px}
+section{display:none}section.on{display:block}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.box h2{font-size:16px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px}
+label{display:flex;flex-direction:column;font-size:13px;color:#555;gap:3px}
+input,select{font:inherit;padding:7px 9px;border:1px solid #c9c9c2;border-radius:7px;background:#fff;color:#222}
+input:focus,select:focus{outline:2px solid #9cc3ee;border-color:var(--b)}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:#666;text-align:left;padding:4px}
+td{padding:3px 4px}
+td input,td select{width:100%}
+.num{text-align:right}
+.btn{background:var(--b);color:#fff;border:0;border-radius:9px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer}
+.btn.big{font-size:17px;padding:14px 28px;background:var(--g)}
+.btn.light{background:#fff;color:var(--b);border:1px solid var(--b);font-weight:500;padding:7px 12px}
+.x{border:0;background:none;color:#999;font-size:18px;cursor:pointer}
+.sum{display:flex;justify-content:flex-end;gap:26px;margin-top:10px;font-size:14px}
+.sum b{font-size:16px}
+.check{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px;color:#222}
+.ampel{border-radius:12px;padding:16px 18px;color:#fff;font-weight:600;font-size:17px;margin-bottom:10px}
+.ampel.GRUEN{background:var(--g)}.ampel.GELB{background:var(--y)}.ampel.ROT{background:var(--r)}
+.punkt{padding:8px 0;border-bottom:1px solid #eee;display:flex;gap:10px}
+.punkt:last-child{border:0}
+.dot{width:12px;height:12px;border-radius:50%;margin-top:5px;flex:none}
+.dot.GRUEN{background:var(--g)}.dot.GELB{background:var(--y)}.dot.ROT{background:var(--r)}
+.punkt small{color:#555;display:block}
+.fehler{background:#fdecea;border:1px solid #f3b8b1;color:#7a1d12;border-radius:10px;padding:12px 16px;margin:10px 0}
+.drop{border:2px dashed #aab;border-radius:14px;padding:46px;text-align:center;color:#556;background:#fff;cursor:pointer}
+.drop.over{background:#eef5ff;border-color:var(--b)}
+.hint{font-size:13px;color:#666}
+.ok{color:var(--g);font-weight:600}
+footer{text-align:center;color:#888;font-size:12px;margin:30px 0}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>E-Rechnung 1-Klick</h1><small>ZUGFeRD / EN 16931 · läuft nur auf diesem Rechner</small></div>
+  <nav>
+    <button data-tab="neu" class="on">Neue Rechnung</button>
+    <button data-tab="pruefen">Rechnung prüfen</button>
+    <button data-tab="daten">Meine Daten</button>
+  </nav>
+</header>
+<main>
+
+<section id="neu" class="on">
+  <div id="erstmal" class="fehler" style="display:none">Bitte zuerst einmal unter <b>„Meine Daten“</b> Ihren Namen, Ihre Anschrift und Ihre Steuernummer eintragen.</div>
+  <div class="box">
+    <h2>An wen geht die Rechnung?</h2>
+    <div class="grid">
+      <label>Name / Firma *<input id="k_name"></label>
+      <label>Straße und Hausnummer *<input id="k_strasse"></label>
+      <label>PLZ *<input id="k_plz"></label>
+      <label>Ort *<input id="k_ort"></label>
+      <label>Land<select id="k_land"><option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option><option value="NL">Niederlande</option><option value="BE">Belgien</option><option value="LU">Luxemburg</option><option value="FR">Frankreich</option><option value="PL">Polen</option><option value="DK">Dänemark</option></select></label>
+      <label>E-Mail (freiwillig)<input id="k_email" type="email"></label>
+      <label>Leitweg-ID / Bestellnummer (freiwillig)<input id="leitweg" placeholder="nur wenn der Kunde eine verlangt"></label>
+    </div>
+  </div>
+  <div class="box">
+    <h2>Rechnungsangaben</h2>
+    <div class="grid">
+      <label>Rechnungsnummer *<input id="nummer"></label>
+      <label>Rechnungsdatum *<input id="datum" type="date"></label>
+      <label>Leistungsdatum<input id="leistungsdatum" type="date"></label>
+      <label>Zahlbar bis<input id="faellig" type="date"></label>
+    </div>
+  </div>
+  <div class="box">
+    <h2>Was wird berechnet?</h2>
+    <table>
+      <thead><tr><th style="width:42%">Beschreibung</th><th>Menge</th><th>Einheit</th><th>Einzelpreis netto €</th><th class="ust">USt</th><th class="num">Netto €</th><th></th></tr></thead>
+      <tbody id="pos"></tbody>
+    </table>
+    <button class="btn light" id="plus" style="margin-top:8px">+ Position</button>
+    <div class="sum"><span>Netto <b id="s_netto">0,00</b></span><span class="ust">USt <b id="s_ust">0,00</b></span><span>Gesamt <b id="s_brutto">0,00</b></span></div>
+    <p class="hint" id="ku_hint" style="display:none">Kleinunternehmer (§ 19 UStG): Es wird keine Umsatzsteuer berechnet, der Hinweis steht automatisch auf der Rechnung.</p>
+  </div>
+  <div id="fehler_neu"></div>
+  <p style="text-align:center"><button class="btn big" id="erstellen">E-Rechnung erstellen</button></p>
+  <div id="ergebnis_neu"></div>
+</section>
+
+<section id="pruefen">
+  <div class="box">
+    <h2>Eine E-Rechnung prüfen</h2>
+    <p class="hint">Ziehen Sie eine PDF- oder XML-Rechnung hierher, zum Beispiel eine Rechnung, die Sie bekommen haben. Die Datei bleibt auf Ihrem Rechner.</p>
+    <div class="drop" id="drop">PDF oder XML hier ablegen<br><small>oder klicken, um eine Datei auszuwählen</small></div>
+    <input type="file" id="datei" accept=".pdf,.xml" style="display:none">
+  </div>
+  <div id="ergebnis_pruefen"></div>
+</section>
+
+<section id="daten">
+  <div class="box">
+    <h2>Ihre Angaben als Absender</h2>
+    <p class="hint">Einmal eintragen – sie werden auf diesem Rechner gespeichert und auf jeder Rechnung verwendet.</p>
+    <div class="grid">
+      <label>Name / Firma *<input id="v_name"></label>
+      <label>Straße und Hausnummer *<input id="v_strasse"></label>
+      <label>PLZ *<input id="v_plz"></label>
+      <label>Ort *<input id="v_ort"></label>
+      <label>E-Mail<input id="v_email" type="email"></label>
+      <label>Steuernummer<input id="v_steuernummer" placeholder="z. B. 123/456/78901"></label>
+      <label>USt-IdNr.<input id="v_ust_id" placeholder="z. B. DE123456789"></label>
+    </div>
+    <p class="hint">Steuernummer <i>oder</i> USt-IdNr. ist Pflicht.</p>
+    <div class="grid">
+      <label>IBAN<input id="iban"></label>
+      <label>BIC (freiwillig)<input id="bic"></label>
+      <label>Kontoinhaber (falls anders als oben)<input id="kontoinhaber"></label>
+      <label>Zahlungsziel in Tagen<input id="ziel" type="number" min="0" value="14"></label>
+    </div>
+    <p><label class="check"><input type="checkbox" id="ku"> Ich bin Kleinunternehmer nach § 19 UStG (keine Umsatzsteuer)</label></p>
+    <button class="btn" id="speichern">Speichern</button> <span id="gespeichert" class="ok"></span>
+  </div>
+</section>
+</main>
+<footer>Kostenlos und ohne Gewähr · keine Steuerberatung · keine Daten verlassen diesen Rechner</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+let S={}, EINH=[];
+const H={'Content-Type':'application/json','X-ZF1':'1'};
+const zahl=s=>{s=String(s||'').trim().replace(/\s/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isNaN(n)?0:n};
+const eur=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');$(b.dataset.tab).classList.add('on');});
+
+function zeile(p={}){
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><input class="b" value="${esc(p.beschreibung)}"></td>
+   <td><input class="m num" value="${esc(p.menge??'1')}"></td>
+   <td><select class="e">${EINH.map(e=>`<option${e===(p.einheit||'Stück')?' selected':''}>${e}</option>`).join('')}</select></td>
+   <td><input class="p num" value="${esc(p.einzelpreis??'')}" placeholder="0,00"></td>
+   <td class="ust"><select class="s"><option>19</option><option>7</option><option>0</option></select></td>
+   <td class="num n">0,00</td><td><button class="x" title="Entfernen">×</button></td>`;
+  tr.querySelector('.x').onclick=()=>{tr.remove();rechne()};
+  tr.querySelectorAll('input,select').forEach(i=>i.oninput=rechne);
+  $('pos').appendChild(tr);rechne();
+}
+function positionen(){return [...$('pos').children].map(tr=>({beschreibung:tr.querySelector('.b').value,
+  menge:tr.querySelector('.m').value,einheit:tr.querySelector('.e').value,einzelpreis:tr.querySelector('.p').value,
+  steuersatz:S.kleinunternehmer?0:tr.querySelector('.s').value}))}
+function rechne(){
+  const g={};let netto=0;
+  [...$('pos').children].forEach(tr=>{const n=r2(zahl(tr.querySelector('.m').value)*zahl(tr.querySelector('.p').value));
+    tr.querySelector('.n').textContent=eur(n);netto+=n;const s=S.kleinunternehmer?0:zahl(tr.querySelector('.s').value);g[s]=(g[s]||0)+n});
+  let ust=0;for(const s in g)ust+=r2(r2(g[s])*s/100);
+  $('s_netto').textContent=eur(r2(netto));$('s_ust').textContent=eur(r2(ust));$('s_brutto').textContent=eur(r2(netto+ust));
+}
+function ampel(p,titel){
+  const t={GRUEN:'✔ Gültige E-Rechnung',GELB:'⚠ E-Rechnung mit Hinweisen',ROT:'✘ Keine gültige E-Rechnung'}[p.ampel];
+  return `<div class="box"><div class="ampel ${p.ampel}">${t}${titel?' – '+esc(titel):''}</div>`+
+    p.punkte.map(x=>`<div class="punkt"><span class="dot ${x.ampel}"></span><div>${esc(x.titel)}<small>${esc(x.erklaerung)}</small></div></div>`).join('')+
+    `<p class="hint">Geprüft werden Einbettung, Aufbau (XSD), Pflichtangaben und Beträge. Die vollständige amtliche Prüfung (KoSIT-Regeln) ist umfangreicher.</p></div>`;
+}
+function datenFormular(){
+  for(const k of ['name','strasse','plz','ort','email','steuernummer','ust_id'])$('v_'+k).value=S.verkaeufer[k]||'';
+  $('iban').value=S.iban||'';$('bic').value=S.bic||'';$('kontoinhaber').value=S.kontoinhaber||'';
+  $('ziel').value=S.zahlungsziel_tage;$('ku').checked=!!S.kleinunternehmer;
+  document.querySelectorAll('.ust').forEach(e=>e.style.display=S.kleinunternehmer?'none':'');
+  $('ku_hint').style.display=S.kleinunternehmer?'':'none';
+  const v=S.verkaeufer;$('erstmal').style.display=(v.name&&v.strasse&&v.plz&&v.ort&&(v.steuernummer||v.ust_id))?'none':'';
+  rechne();
+}
+async function start(){
+  const d=await (await fetch('/api/start')).json();
+  S=d.einstellungen;EINH=d.einheiten;
+  $('nummer').value=d.naechste_nummer;$('datum').value=d.heute;$('leistungsdatum').value=d.heute;$('faellig').value=d.faellig;
+  datenFormular();zeile();
+}
+$('plus').onclick=()=>zeile();
+$('datum').onchange=()=>{const t=new Date($('datum').value);if(!isNaN(t)){t.setDate(t.getDate()+Number(S.zahlungsziel_tage||0));$('faellig').value=t.toISOString().slice(0,10)}};
+$('speichern').onclick=async()=>{
+  const v={};for(const k of ['name','strasse','plz','ort','email','steuernummer','ust_id'])v[k]=$('v_'+k).value;
+  const d=await (await fetch('/api/einstellungen',{method:'POST',headers:H,body:JSON.stringify({verkaeufer:v,
+    iban:$('iban').value,bic:$('bic').value,kontoinhaber:$('kontoinhaber').value,zahlungsziel_tage:$('ziel').value,kleinunternehmer:$('ku').checked})})).json();
+  S=d.einstellungen;datenFormular();$('gespeichert').textContent='✔ gespeichert';setTimeout(()=>$('gespeichert').textContent='',2500);
+};
+$('erstellen').onclick=async()=>{
+  $('fehler_neu').innerHTML='';$('ergebnis_neu').innerHTML='';
+  const daten={nummer:$('nummer').value,datum:$('datum').value,leistungsdatum:$('leistungsdatum').value,faellig:$('faellig').value,
+    leitweg_id:$('leitweg').value,verkaeufer:S.verkaeufer,iban:S.iban,bic:S.bic,kontoinhaber:S.kontoinhaber,kleinunternehmer:S.kleinunternehmer,
+    kaeufer:{name:$('k_name').value,strasse:$('k_strasse').value,plz:$('k_plz').value,ort:$('k_ort').value,land:$('k_land').value,email:$('k_email').value},
+    positionen:positionen()};
+  $('erstellen').disabled=true;
+  try{
+    const d=await (await fetch('/api/erstellen',{method:'POST',headers:H,body:JSON.stringify(daten)})).json();
+    if(!d.ok){$('fehler_neu').innerHTML='<div class="fehler"><b>Bitte noch ergänzen:</b><ul>'+d.fehler.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul></div>';return}
+    $('ergebnis_neu').innerHTML=ampel(d.pruefung,d.datei)+
+      `<div class="box">Gespeichert als <b>${esc(d.datei)}</b> im Ordner <code>${esc(d.ordner)}</code><br>
+       <a class="btn light" style="display:inline-block;margin-top:10px;text-decoration:none" href="/output/${encodeURIComponent(d.datei)}" target="_blank">PDF öffnen</a></div>`;
+    $('nummer').value=d.naechste_nummer;
+  }finally{$('erstellen').disabled=false}
+};
+async function pruefe(file){
+  $('ergebnis_pruefen').innerHTML='<div class="box">Prüfe …</div>';
+  const d=await (await fetch('/api/pruefen',{method:'POST',headers:{'X-ZF1':'1','Content-Type':'application/octet-stream'},body:await file.arrayBuffer()})).json();
+  $('ergebnis_pruefen').innerHTML=d.punkte?ampel(d,file.name):'<div class="fehler">'+esc((d.fehler||[]).join(' '))+'</div>';
+}
+const drop=$('drop');
+drop.onclick=()=>$('datei').click();
+$('datei').onchange=e=>e.target.files[0]&&pruefe(e.target.files[0]);
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>e.dataTransfer.files[0]&&pruefe(e.dataTransfer.files[0]));
+start();
+</script>
+</body>
+</html>

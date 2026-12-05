@@ -1,0 +1,2 @@
+sRGB.icc stammt aus dem Projekt colord (Richard Hughes) und steht unter CC0-1.0 (gemeinfrei).
+Es wird nur als Farbprofil (OutputIntent) in die erzeugten PDF/A-Dateien eingebettet.
