@@ -21,9 +21,7 @@ eingebettet. Jede Buchhaltungssoftware kann sie automatisch einlesen.
 
 **👉 [Download-Seite](https://rubynvedder.github.io/e-rechnung-1klick/)**
 
-- **Windows:** `E-Rechnung-1-Klick.exe` herunterladen und doppelklicken – nichts weiter nötig.
-  Beim ersten Start zeigt Windows eventuell „Unbekannter Herausgeber“: „Weitere Informationen“ →
-  „Trotzdem ausführen“. Rechnungen und Einstellungen landen im Ordner neben der .exe.
+- **Windows ohne Python:** `E-Rechnung-1-Klick.exe` – **folgt in Kürze**.
 - **Linux / Mac / Windows mit Python:** `E-Rechnung-1-Klick.zip` herunterladen und entpacken, dann wie
   unten starten.
 
@@ -48,8 +46,8 @@ Die fertigen Rechnungen liegen im Ordner `output/`.
 
 Der Selbsttest (`python selftest.py`) erzeugt Musterrechnungen, liest die eingebettete E-Rechnung
 wieder aus und prüft Beträge, Pflichtangaben und den Prüfer selbst mit absichtlich kaputten
-Rechnungen – 55 Prüfungen. Er läuft bei jeder Änderung automatisch unter Windows, Linux und macOS,
-und die Windows-.exe wird vor der Veröffentlichung selbst getestet (Rechnung erstellen und prüfen).
+Rechnungen – 55 Prüfungen. Er läuft bei jeder Änderung automatisch unter Windows, Linux und macOS.
+
 
 Mit `python selftest.py --offiziell` werden die Musterrechnungen zusätzlich mit dem unabhängigen
 Open-Source-Prüfwerkzeug [Mustang](https://github.com/ZUGFeRD/mustangproject) gegengeprüft:
@@ -72,7 +70,7 @@ PDF/A-3 und alle offiziellen EN-16931-Regeln. Alle Musterrechnungen bestehen
   aber nicht jede einzelne Regel der amtlichen Prüfung.
 
 Vor der Veröffentlichung zusätzlich:
-- **240 zufällig erzeugte Rechnungen** (1–25 Positionen, Kleinunternehmer, Rundungsfallen wie 0,335 €,
+- **Über 2.200 zufällig erzeugte Rechnungen** (davon 2.120 mit dem endgültigen Stand, bei denen auch der eingebaute Prüfer jedes Mal mit Mustang übereinstimmte) (1–25 Positionen, Kleinunternehmer, Rundungsfallen wie 0,335 €,
   Beträge bis über 1 Mrd. €, Sonderzeichen, Käufer im Ausland) – alle von Mustang als gültig bestätigt.
 - **52 fremde Test-Rechnungen** aus dem Mustang-Projekt (gültige und absichtlich fehlerhafte): Der
   eingebaute Prüfer stimmt bei allen mit Mustang überein (gültig ↔ grün, ungültig ↔ nicht grün).

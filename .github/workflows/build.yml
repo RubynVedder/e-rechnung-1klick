@@ -3,7 +3,6 @@ name: Test und Release
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
@@ -39,7 +38,7 @@ jobs:
           pyinstaller --onefile --name E-Rechnung-1-Klick
           --add-data "zugferd1click/ui.html;zugferd1click"
           --add-data "zugferd1click/assets;zugferd1click/assets"
-          --collect-data facturx run.py
+          --collect-data facturx --collect-data iso4217 run.py
       - name: Fertiges Programm testen (erstellen + prüfen)
         shell: pwsh
         env:
@@ -54,20 +53,3 @@ jobs:
         with:
           name: E-Rechnung-1-Klick-exe
           path: dist/E-Rechnung-1-Klick.exe
-
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: exe
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: E-Rechnung-1-Klick-exe
-      - name: ZIP für Linux/Mac/Windows mit Python
-        run: git archive --format=zip --prefix=E-Rechnung-1-Klick/ -o E-Rechnung-1-Klick.zip HEAD
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            E-Rechnung-1-Klick.exe
-            E-Rechnung-1-Klick.zip

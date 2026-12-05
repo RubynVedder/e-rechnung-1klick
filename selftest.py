@@ -104,9 +104,9 @@ def main():
         check(f"[{name}] ausgelesene XML ist identisch mit der erzeugten", ext == xml)
         erg = pruefe_datei(pdf)
         check(f"[{name}] eigener Prüfer: GRUEN", erg.ampel == "GRUEN", "; ".join(titel(erg)))
-        txt = subprocess.run(["pdftotext", "-", "-"], input=pdf, capture_output=True).stdout.decode() \
-            if shutil.which("pdftotext") else ""
-        if txt:
+        from pypdf import PdfReader as _R
+        txt = "\n".join(pg.extract_text() or "" for pg in _R(io.BytesIO(pdf)).pages)
+        if True:
             soll = "751,12 €" if kw else "890,84 €"
             check(f"[{name}] sichtbarer Rechnungsbetrag {soll} steht im PDF", soll in txt)
             if kw:
