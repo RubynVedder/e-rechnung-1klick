@@ -53,6 +53,8 @@ def _n(s):
 def pruefe_datei(data, dateiname=""):
     """data: Bytes einer PDF- oder XML-Datei."""
     erg = Ergebnis()
+    if data[:3] == b"\xef\xbb\xbf":  # unsichtbare UTF-8-Markierung (BOM) am Anfang
+        data = data[3:]
     if data[:5] == b"%PDF-":
         import io
 
@@ -85,12 +87,19 @@ def pruefe_xml(xml, erg=None):
     except etree.XMLSyntaxError as ex:
         erg.add("ROT", "XML fehlerhaft", f"Die XML-Datei ist kaputt: {ex}")
         return erg
-    if etree.QName(root).localname == "Invoice":
-        erg.add("ROT", "UBL-Format (XRechnung als UBL)",
-                "Diese Datei ist im UBL-Format. Dieses Werkzeug prüft nur das CII-Format von ZUGFeRD/XRechnung.")
+    q = etree.QName(root)
+    fremd = {"Invoice": "UBL (z. B. XRechnung im UBL-Format)", "CreditNote": "UBL-Gutschrift",
+             "CrossIndustryDocument": "ZUGFeRD 1.0 (veraltet)",
+             "SCRDMCCBDACIOMessageStructure": "Order-X (Bestellung, keine Rechnung)"}
+    if q.localname in fremd:
+        erg.info["nicht_pruefbar"] = True
+        erg.add("GELB", f"Format nicht prüfbar: {fremd[q.localname]}",
+                "Dieses Werkzeug prüft ZUGFeRD 2.x / Factur-X / XRechnung im CII-Format. Über diese Datei "
+                "kann es keine Aussage machen – sie ist damit weder als gültig noch als ungültig bewertet.")
         return erg
     if root.tag != f"{{{NS['rsm']}}}CrossIndustryInvoice":
-        erg.add("ROT", "Keine Rechnung im CII-Format", "Das Wurzelelement ist nicht CrossIndustryInvoice.")
+        erg.add("ROT", "Keine E-Rechnung erkannt",
+                "Die Datei ist weder ZUGFeRD/Factur-X noch XRechnung (Wurzelelement unbekannt).")
         return erg
 
     import facturx
@@ -101,6 +110,10 @@ def pruefe_xml(xml, erg=None):
     except Exception:
         level = None
     erg.info["profil"] = level
+    if "xrechnung" in (profil_id or "").lower():
+        erg.add("GELB", "XRechnung: Zusatzregeln nicht geprüft",
+                "Die deutschen Zusatzregeln der XRechnung (z. B. Leitweg-ID, Kontaktangaben) prüft dieses Werkzeug "
+                "nicht. Geprüft werden Aufbau, Pflichtangaben und Beträge nach EN 16931.")
     if level is None:
         erg.add("ROT", "Profil unbekannt", f"Profilkennung „{profil_id}“ ist nicht bekannt.")
         return erg
@@ -136,7 +149,6 @@ PFLICHT = [
 ]
 PFLICHT_VOLL = [
     ("BT-106", "Summe der Positionen", "//ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:LineTotalAmount"),
-    ("BT-81", "Zahlungsart", "//ram:SpecifiedTradeSettlementPaymentMeans/ram:TypeCode"),
     ("BT-35..38", "Anschrift des Verkäufers (PLZ/Ort)", "//ram:SellerTradeParty/ram:PostalTradeAddress/ram:CityName"),
 ]
 
@@ -176,8 +188,20 @@ def _pflichtfelder(root, erg, level):
     due = _n(_t(root, PFLICHT[10][2]))
     if due and due > 0 and not (_t(root, "//ram:SpecifiedTradePaymentTerms/ram:DueDateDateTime/udt:DateTimeString")
                                 or _t(root, "//ram:SpecifiedTradePaymentTerms/ram:Description")):
-        erg.add("ROT", "Zahlungsziel fehlt",
-                "Bei offenem Zahlbetrag muss ein Fälligkeitsdatum oder eine Zahlungsbedingung angegeben sein (BR-CO-25).")
+        if root.xpath("//ram:SpecifiedTradePaymentTerms", namespaces=NS):
+            erg.add("GELB", "Zahlungsbedingung ist leer",
+                    "Das Feld für Zahlungsbedingungen ist vorhanden, aber leer. Formal ausreichend, für den Empfänger "
+                    "aber ohne Aussage (BR-CO-25).")
+        else:
+            erg.add("ROT", "Zahlungsziel fehlt",
+                    "Bei offenem Zahlbetrag muss ein Fälligkeitsdatum oder eine Zahlungsbedingung angegeben sein "
+                    "(BR-CO-25).")
+    leer = [etree.QName(el).localname for el in root.iter() if isinstance(el.tag, str) and len(el) == 0
+            and not (el.text or "").strip()]
+    if leer:
+        erg.add("GELB", "Leere Felder in der XML",
+                "Diese Felder sind vorhanden, aber leer: " + ", ".join(sorted(set(leer))[:10]) +
+                ". Manche Empfänger (z. B. über Peppol) lehnen das ab.")
 
 
 def _summen(root, erg):
@@ -195,7 +219,13 @@ def _summen(root, erg):
                     brutto=str(brutto) if brutto is not None else None)
     fehler = []
 
-    lines = root.xpath("//ram:IncludedSupplyChainTradeLineItem", namespaces=NS)
+    # Unterpositionen (ParentLineID, nur EXTENDED) zählen nicht zur Summe der Positionen
+    lines = root.xpath("//ram:IncludedSupplyChainTradeLineItem[not(ram:AssociatedDocumentLineDocument/"
+                       "ram:ParentLineID)]", namespaces=NS)
+    hinweise = []
+    unterpositionen = bool(root.xpath("//ram:AssociatedDocumentLineDocument/ram:ParentLineID", namespaces=NS))
+    if unterpositionen:
+        hinweise.append("Rechnung mit Unterpositionen: Steuergruppen wurden nicht je Position nachgerechnet")
     if lines:
         summe = Decimal("0")
         for li in lines:
@@ -210,7 +240,8 @@ def _summen(root, erg):
             summe += lt
             hat_zu_ab = li.xpath(".//ram:SpecifiedLineTradeSettlement/ram:SpecifiedTradeAllowanceCharge", namespaces=NS)
             if menge is not None and preis is not None and not hat_zu_ab and abs(cent(menge * preis / bq) - lt) > TOL:
-                fehler.append(f"Position {lid}: Menge × Preis = {cent(menge * preis / bq)}, angegeben {lt}")
+                hinweise.append(f"Position {lid}: Menge × Preis = {cent(menge * preis / bq)}, angegeben {lt} "
+                                "(formal erlaubt, bitte nachprüfen)")
         if line_total is not None and summe != line_total:
             fehler.append(f"Summe der Positionen {summe} ≠ angegebene Positionssumme {line_total} (BR-CO-10)")
     if None not in (line_total, basis) and line_total - abzug + zuschlag != basis:
@@ -243,13 +274,15 @@ def _summen(root, erg):
                                       "ram:RateApplicablePercent")) or Decimal("0")) == satz), Decimal("0"))
             hat_kopf_zu_ab = root.xpath("//ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeAllowanceCharge",
                                         namespaces=NS)
-            if not hat_kopf_zu_ab and pos != gb:
+            if not hat_kopf_zu_ab and not unterpositionen and pos != gb:
                 fehler.append(f"Steuergruppe {kat} {satz} %: Basis {gb}, aber Positionen ergeben {pos}")
         if kat in ("E", "Z", "AE", "K", "G", "O") and gs != 0:
             fehler.append(f"Steuergruppe {kat}: steuerfrei, aber Steuerbetrag {gs}")
     if steuer is not None and gruppen and summe_steuer != steuer:
         fehler.append(f"Summe der Steuergruppen {summe_steuer} ≠ Steuer gesamt {steuer} (BR-CO-14)")
 
+    if hinweise:
+        erg.add("GELB", "Hinweise zu den Positionen", " · ".join(hinweise))
     if fehler:
         erg.add("ROT", "Beträge stimmen nicht", " · ".join(fehler))
     else:

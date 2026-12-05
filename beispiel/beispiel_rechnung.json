@@ -1,0 +1,17 @@
+{
+  "nummer": "BEISPIEL-001",
+  "datum": "2026-12-05",
+  "leistungsdatum": "2026-12-01",
+  "faellig": "2026-12-19",
+  "verkaeufer": {"name": "Malerbetrieb Muster (fiktiv)", "strasse": "Hauptstraße 1", "plz": "12345",
+                 "ort": "Musterstadt", "steuernummer": "123/456/78901", "email": "info@example.com"},
+  "iban": "DE89370400440532013000",
+  "bic": "COBADEFFXXX",
+  "kleinunternehmer": false,
+  "kaeufer": {"name": "Beispiel GmbH", "strasse": "Ring 5", "plz": "54321", "ort": "Beispielstadt", "land": "DE"},
+  "positionen": [
+    {"beschreibung": "Wohnzimmer streichen", "menge": "12,5", "einheit": "Stunde", "einzelpreis": "48,50", "steuersatz": 19},
+    {"beschreibung": "Wandfarbe weiß 10 l", "menge": "3", "einheit": "Stück", "einzelpreis": "39,99", "steuersatz": 19},
+    {"beschreibung": "Fachbuch", "menge": "1", "einheit": "Stück", "einzelpreis": "24,90", "steuersatz": 7}
+  ]
+}

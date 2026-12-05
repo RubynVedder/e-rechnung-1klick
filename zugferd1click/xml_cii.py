@@ -120,6 +120,9 @@ def build(r):
         x.append("<ram:SpecifiedTradePaymentTerms><ram:Description>Zahlbar ohne Abzug bis "
                  f"{e(_de(r.faellig))}</ram:Description><ram:DueDateDateTime>{datum(r.faellig)}"
                  "</ram:DueDateDateTime></ram:SpecifiedTradePaymentTerms>")
+    else:  # BR-CO-25: bei offenem Betrag ist eine Zahlungsbedingung Pflicht
+        x.append("<ram:SpecifiedTradePaymentTerms><ram:Description>Zahlbar sofort ohne Abzug."
+                 "</ram:Description></ram:SpecifiedTradePaymentTerms>")
     x += ["<ram:SpecifiedTradeSettlementHeaderMonetarySummation>",
           f"<ram:LineTotalAmount>{betrag(r.netto)}</ram:LineTotalAmount>",
           f"<ram:TaxBasisTotalAmount>{betrag(r.netto)}</ram:TaxBasisTotalAmount>",

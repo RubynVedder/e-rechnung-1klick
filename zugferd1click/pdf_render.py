@@ -138,6 +138,8 @@ def render_visual(r):
     if r.faellig:
         texte.append(f"Bitte überweisen Sie den Betrag bis zum {_de(r.faellig)} unter Angabe der "
                      f"Rechnungsnummer {r.nummer}.")
+    else:
+        texte.append(f"Zahlbar sofort ohne Abzug unter Angabe der Rechnungsnummer {r.nummer}.")
     if r.hinweis:
         texte.append(r.hinweis)
     for t in texte:

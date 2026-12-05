@@ -1,0 +1,10 @@
+E-Rechnung 1-Klick verwendet folgende freie Software (Lizenzen jeweils im Paket bzw. auf der Projektseite):
+
+- factur-x (Akretion, Alexis de Lattre) – BSD-Lizenz – https://github.com/akretion/factur-x
+- reportlab (ReportLab Inc.) – BSD-Lizenz – https://www.reportlab.com
+- pypdf – BSD-3-Clause – https://github.com/py-pdf/pypdf
+- lxml – BSD-3-Clause – https://lxml.de
+- DejaVu-Schriften – freie Lizenz (Bitstream Vera / gemeinfrei), siehe zugferd1click/assets/LIZENZ-DejaVu.txt
+- sRGB-Farbprofil aus colord – CC0-1.0, siehe zugferd1click/assets/LIZENZ-sRGB.txt
+- Windows-.exe gebaut mit PyInstaller (GPL mit Ausnahme für gebaute Programme)
+- Gegenprüfung im Selbsttest (optional, nicht enthalten): Mustang – Apache-2.0 – https://github.com/ZUGFeRD/mustangproject

@@ -171,7 +171,7 @@ function rechne(){
   $('s_netto').textContent=eur(r2(netto));$('s_ust').textContent=eur(r2(ust));$('s_brutto').textContent=eur(r2(netto+ust));
 }
 function ampel(p,titel){
-  const t={GRUEN:'✔ Gültige E-Rechnung',GELB:'⚠ E-Rechnung mit Hinweisen',ROT:'✘ Keine gültige E-Rechnung'}[p.ampel];
+  const t=(p.info&&p.info.nicht_pruefbar)?'⚠ Dieses Format kann nicht geprüft werden':{GRUEN:'✔ Gültige E-Rechnung',GELB:'⚠ E-Rechnung mit Hinweisen',ROT:'✘ Keine gültige E-Rechnung'}[p.ampel];
   return `<div class="box"><div class="ampel ${p.ampel}">${t}${titel?' – '+esc(titel):''}</div>`+
     p.punkte.map(x=>`<div class="punkt"><span class="dot ${x.ampel}"></span><div>${esc(x.titel)}<small>${esc(x.erklaerung)}</small></div></div>`).join('')+
     `<p class="hint">Geprüft werden Einbettung, Aufbau (XSD), Pflichtangaben und Beträge. Die vollständige amtliche Prüfung (KoSIT-Regeln) ist umfangreicher.</p></div>`;

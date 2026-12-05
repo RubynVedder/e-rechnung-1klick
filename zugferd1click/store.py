@@ -4,7 +4,26 @@ import json
 import os
 import re
 
-BASIS = os.environ.get("ZF1_DATEN") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import sys
+
+
+def _basis():
+    if os.environ.get("ZF1_DATEN"):
+        return os.environ["ZF1_DATEN"]
+    if getattr(sys, "frozen", False):  # als .exe: Daten neben der .exe, sonst unter Dokumente
+        neben = os.path.dirname(sys.executable)
+        try:
+            probe = os.path.join(neben, ".schreibtest")
+            with open(probe, "w") as f:
+                f.write("x")
+            os.remove(probe)
+            return neben
+        except OSError:
+            return os.path.join(os.path.expanduser("~"), "Documents", "E-Rechnung 1-Klick")
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+BASIS = _basis()
 DATEN = os.path.join(BASIS, "daten")
 AUSGABE = os.path.join(BASIS, "output")
 DATEI = os.path.join(DATEN, "einstellungen.json")

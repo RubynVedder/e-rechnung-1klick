@@ -133,6 +133,10 @@ def main():
     check("40 Positionen mit langen Texten: mehrseitig und GRUEN", seiten > 1 and pruefe_datei(pdf).ampel == "GRUEN",
           f"{seiten} Seiten")
     muster["40 Positionen"] = pdf
+    pdf, xml = erzeuge_pdf(aus_dict(daten(faellig="")))
+    check("Ohne Zahlungsziel: „Zahlbar sofort“ als Zahlungsbedingung (BR-CO-25), GRUEN",
+          "Zahlbar sofort".encode() in xml and pruefe_datei(pdf).ampel == "GRUEN")
+    muster["ohne Zahlungsziel"] = pdf
     pdf, _ = erzeuge_pdf(aus_dict(daten(iban="", bic="", leitweg_id="04011000-12345-67",
                                         kaeufer=dict(KAEUF, land="AT"))))
     check("Ohne Bankverbindung, mit Leitweg-ID, Käufer in Österreich: GRUEN", pruefe_datei(pdf).ampel == "GRUEN")
@@ -145,7 +149,8 @@ def main():
     e = kaputt(xml, "<ram:CalculatedAmount>137.98", "<ram:CalculatedAmount>137.99")
     check("Steuerbetrag einer Gruppe falsch → ROT", e.ampel == "ROT")
     e = kaputt(xml, "<ram:LineTotalAmount>606.25", "<ram:LineTotalAmount>606.20")
-    check("Positionsbetrag passt nicht zu Menge × Preis → ROT", e.ampel == "ROT")
+    check("Positionsbetrag passt nicht zu Menge × Preis → mindestens GELB, Summe der Positionen → ROT",
+          "Hinweise zu den Positionen" in titel(e) and e.ampel == "ROT")
     e = kaputt(xml, "<ram:Name>Beispiel GmbH</ram:Name>", "")
     check("Käufername fehlt → ROT (XSD bzw. Pflichtangabe)", e.ampel == "ROT")
     e = kaputt(xml, "<ram:ID>123/456/78901</ram:ID>", "")
@@ -156,7 +161,10 @@ def main():
     e = kaputt(xml, "urn:cen.eu:en16931:2017", "urn:factur-x.eu:1p0:minimum")
     check("Profil MINIMUM → keine vollständige E-Rechnung (nicht GRUEN)", e.ampel != "GRUEN")
     e = pruefe_xml(b"<Invoice xmlns='urn:oasis:names:specification:ubl:schema:xsd:Invoice-2'/>")
-    check("UBL-Datei → klare Meldung statt Absturz", e.ampel == "ROT" and "UBL" in titel(e)[0])
+    check("UBL-Datei → „nicht prüfbar“ (GELB), nicht fälschlich ungültig", e.ampel == "GELB" and "UBL" in titel(e)[0])
+    bom = b"\xef\xbb\xbf" + build(aus_dict(daten()))
+    check("XML mit BOM am Anfang wird erkannt und GRUEN", pruefe_xml(bom[3:]).ampel == "GRUEN"
+          and pruefe_datei(bom).ampel == "GRUEN")
     e = pruefe_xml(b"<rsm:CrossIndustryInvoice")
     check("Kaputte XML → ROT mit Erklärung", e.ampel == "ROT")
     from reportlab.pdfgen import canvas

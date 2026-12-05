@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Rechnung 1-Klick – kostenlos ZUGFeRD-Rechnungen erstellen und prüfen</title>
+<meta name="description" content="Kostenloses Programm für E-Rechnungen (ZUGFeRD / EN 16931): erstellen und prüfen, ohne Konto, ohne Cloud, ohne Abo. Für Handwerker, Selbstständige und kleine Betriebe.">
+<style>
+body{margin:0;font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:#222;background:#f5f5f2}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+header{background:#fff;border-bottom:1px solid #ddd;padding:46px 0 38px}
+h1{font-size:34px;margin:0 0 10px;line-height:1.2}
+.sub{font-size:20px;color:#444;margin:0 0 26px}
+.btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-block;text-decoration:none;padding:14px 22px;border-radius:10px;font-weight:600}
+.win{background:#1f8a4c;color:#fff}
+.zip{background:#fff;color:#1d5fa8;border:2px solid #1d5fa8}
+.small{font-size:14px;color:#666;margin-top:12px}
+section{padding:30px 0}
+h2{font-size:23px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:18px}
+.card b{display:block;margin-bottom:6px}
+ol li{margin-bottom:8px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:middle}
+footer{color:#777;font-size:14px;padding:30px 0 50px;border-top:1px solid #ddd}
+a{color:#1d5fa8}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>E-Rechnung 1-Klick</h1>
+  <p class="sub">Gültige E-Rechnungen (ZUGFeRD) erstellen und prüfen – <b>kostenlos</b>, ohne Konto, ohne Cloud, ohne Abo.</p>
+  <div class="btns">
+    <a class="btn win" href="https://github.com/RubynVedder/e-rechnung-1klick/releases/latest/download/E-Rechnung-1-Klick.exe">⬇ Für Windows herunterladen</a>
+    <a class="btn zip" href="https://github.com/RubynVedder/e-rechnung-1klick/releases/latest/download/E-Rechnung-1-Klick.zip">⬇ Für Linux / Mac (ZIP)</a>
+  </div>
+  <p class="small">Windows: Datei herunterladen und doppelklicken. Beim ersten Start warnt Windows eventuell („Unbekannter Herausgeber“) – dann „Weitere Informationen“ → „Trotzdem ausführen“. Der Quellcode ist offen auf <a href="https://github.com/RubynVedder/e-rechnung-1klick">GitHub</a>.</p>
+</div></header>
+
+<section><div class="wrap">
+  <h2>Was es kann</h2>
+  <div class="grid">
+    <div class="card"><b>Rechnung erstellen</b>Empfänger und Positionen eintippen, ein Klick – fertig ist eine normale PDF-Rechnung mit eingebetteter E-Rechnung.</div>
+    <div class="card"><b>Rechnung prüfen</b>Erhaltene E-Rechnung hineinziehen: <span class="dot" style="background:#1f8a4c"></span>gültig oder <span class="dot" style="background:#c0392b"></span>Fehler – in Klartext erklärt.</div>
+    <div class="card"><b>Kleinunternehmer</b>Ein Haken genügt: keine Umsatzsteuer, der Hinweis nach § 19 UStG steht automatisch auf der Rechnung.</div>
+    <div class="card"><b>Ihre Daten bleiben bei Ihnen</b>Läuft komplett auf Ihrem Rechner. Nichts wird hochgeladen, kein Konto, keine Werbung.</div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>So geht's</h2>
+  <ol>
+    <li>Programm starten – der Browser öffnet sich mit dem Formular.</li>
+    <li>Einmal unter „Meine Daten“ Name, Anschrift, Steuernummer und Bankverbindung eintragen.</li>
+    <li>Empfänger und Positionen eintippen, auf <b>„E-Rechnung erstellen“</b> klicken.</li>
+    <li>Die fertige PDF-Rechnung liegt im Ordner <code>output</code> neben dem Programm.</li>
+  </ol>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Geprüft</h2>
+  <p>Jede Version wird automatisch getestet. Zusätzlich wurden mehr als 240 zufällig erzeugte Rechnungen mit dem
+  unabhängigen Prüfwerkzeug <a href="https://github.com/ZUGFeRD/mustangproject">Mustang</a> gegengeprüft
+  (PDF/A-3 und alle Regeln der EN 16931) – alle gültig. Der eingebaute Prüfer wurde an 52 fremden
+  Test-Rechnungen mit Mustang verglichen.</p>
+  <p><b>Nicht unterstützt:</b> Gutschriften, Rabatte auf die ganze Rechnung, Fremdwährungen, Reverse Charge.
+  Behörden verlangen oft XRechnung – bitte dort nachfragen.</p>
+</div></section>
+
+<footer><div class="wrap">
+  Freie Software (MIT-Lizenz) · ohne Gewähr · keine Steuerberatung ·
+  <a href="https://github.com/RubynVedder/e-rechnung-1klick">Quellcode</a> ·
+  <a href="https://www.linkedin.com/in/rubyn-v-442989351/">Kontakt über LinkedIn</a>
+</div></footer>
+</body>
+</html>

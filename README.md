@@ -17,7 +17,19 @@ eingebettet. Jede Buchhaltungssoftware kann sie automatisch einlesen.
   🟢 gültig oder 🔴 Fehler – mit Erklärung in Klartext.
 - **Ihre Daten bleiben bei Ihnen:** Alles läuft auf Ihrem Rechner. Nichts wird hochgeladen.
 
-## Starten
+## Herunterladen
+
+**👉 [Download-Seite](https://rubynvedder.github.io/e-rechnung-1klick/)**
+
+- **Windows:** `E-Rechnung-1-Klick.exe` herunterladen und doppelklicken – nichts weiter nötig.
+  Beim ersten Start zeigt Windows eventuell „Unbekannter Herausgeber“: „Weitere Informationen“ →
+  „Trotzdem ausführen“. Rechnungen und Einstellungen landen im Ordner neben der .exe.
+- **Linux / Mac / Windows mit Python:** `E-Rechnung-1-Klick.zip` herunterladen und entpacken, dann wie
+  unten starten.
+
+Alle Dateien unter [Releases](https://github.com/RubynVedder/e-rechnung-1klick/releases).
+
+## Starten (ZIP-Version)
 
 **Windows:** Doppelklick auf `start.bat`
 **Linux / Mac:** Doppelklick auf `start.sh` (oder im Terminal `./start.sh`)
@@ -36,7 +48,8 @@ Die fertigen Rechnungen liegen im Ordner `output/`.
 
 Der Selbsttest (`python selftest.py`) erzeugt Musterrechnungen, liest die eingebettete E-Rechnung
 wieder aus und prüft Beträge, Pflichtangaben und den Prüfer selbst mit absichtlich kaputten
-Rechnungen – 53 Prüfungen.
+Rechnungen – 55 Prüfungen. Er läuft bei jeder Änderung automatisch unter Windows, Linux und macOS,
+und die Windows-.exe wird vor der Veröffentlichung selbst getestet (Rechnung erstellen und prüfen).
 
 Mit `python selftest.py --offiziell` werden die Musterrechnungen zusätzlich mit dem unabhängigen
 Open-Source-Prüfwerkzeug [Mustang](https://github.com/ZUGFeRD/mustangproject) gegengeprüft:
@@ -58,10 +71,22 @@ PDF/A-3 und alle offiziellen EN-16931-Regeln. Alle Musterrechnungen bestehen
 - Der eingebaute Prüfer deckt die häufigsten Fehler ab (eingebettet, Aufbau, Pflichtangaben, Beträge),
   aber nicht jede einzelne Regel der amtlichen Prüfung.
 
+Vor der Veröffentlichung zusätzlich:
+- **240 zufällig erzeugte Rechnungen** (1–25 Positionen, Kleinunternehmer, Rundungsfallen wie 0,335 €,
+  Beträge bis über 1 Mrd. €, Sonderzeichen, Käufer im Ausland) – alle von Mustang als gültig bestätigt.
+- **52 fremde Test-Rechnungen** aus dem Mustang-Projekt (gültige und absichtlich fehlerhafte): Der
+  eingebaute Prüfer stimmt bei allen mit Mustang überein (gültig ↔ grün, ungültig ↔ nicht grün).
+  Formate, die er nicht prüfen kann (UBL, ZUGFeRD 1.0), meldet er als „nicht prüfbar“ statt als falsch.
+
 ## Ohne Gewähr
 
 Kostenloses Werkzeug, keine Steuerberatung. Bitte prüfen Sie Ihre Rechnungen im Zweifel mit Ihrer
 Steuerberatung.
+
+## Lizenz
+
+Freie Software unter der [MIT-Lizenz](LICENSE): kostenlos nutzbar, auch gewerblich, veränderbar und
+weitergebbar. Verwendete Bibliotheken: siehe [DRITTANBIETER.txt](DRITTANBIETER.txt).
 
 ## Für Technik-Interessierte
 

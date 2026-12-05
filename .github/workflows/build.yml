@@ -1,0 +1,73 @@
+name: Test und Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python selftest.py
+        env:
+          PYTHONIOENCODING: utf-8
+
+  exe:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pyinstaller==6.16.0
+      - name: Windows-Programm bauen
+        run: >
+          pyinstaller --onefile --name E-Rechnung-1-Klick
+          --add-data "zugferd1click/ui.html;zugferd1click"
+          --add-data "zugferd1click/assets;zugferd1click/assets"
+          --collect-data facturx run.py
+      - name: Fertiges Programm testen (erstellen + prüfen)
+        shell: pwsh
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          $env:ZF1_DATEN = "$env:RUNNER_TEMP\zf1"
+          ./dist/E-Rechnung-1-Klick.exe erstellen beispiel/beispiel_rechnung.json
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          ./dist/E-Rechnung-1-Klick.exe pruefen "$env:ZF1_DATEN\output\Rechnung_BEISPIEL-001.pdf"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: E-Rechnung-1-Klick-exe
+          path: dist/E-Rechnung-1-Klick.exe
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: exe
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: E-Rechnung-1-Klick-exe
+      - name: ZIP für Linux/Mac/Windows mit Python
+        run: git archive --format=zip --prefix=E-Rechnung-1-Klick/ -o E-Rechnung-1-Klick.zip HEAD
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            E-Rechnung-1-Klick.exe
+            E-Rechnung-1-Klick.zip
