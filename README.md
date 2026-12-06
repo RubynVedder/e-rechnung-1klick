@@ -1,5 +1,7 @@
 # E-Rechnung 1-Klick
 
+🇬🇧 [English version](README.en.md)
+
 Gültige **E-Rechnungen (ZUGFeRD / EN 16931)** erstellen und prüfen – **kostenlos, ohne Konto,
 ohne Internet**. Für Handwerker, Selbstständige und kleine Betriebe.
 
