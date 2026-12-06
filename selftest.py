@@ -46,7 +46,7 @@ def section(t):
     print(f"\n\033[1m── {t} ──\033[0m")
 
 
-VERK = dict(name="Malerbetrieb Muster (fiktiv)", strasse="Hauptstraße 1", plz="46446", ort="Emmerich am Rhein",
+VERK = dict(name="Malerbetrieb Muster (fiktiv)", strasse="Hauptstraße 1", plz="12345", ort="Musterstadt",
             steuernummer="123/456/78901", email="info@example.com")
 KAEUF = dict(name="Beispiel GmbH", strasse="Ring 5", plz="47533", ort="Kleve")
 POS = [dict(beschreibung="Wohnzimmer streichen inkl. Abdeckarbeiten", menge="12,5", einheit="Stunde",
