@@ -48,11 +48,18 @@ Der Selbsttest (`python selftest.py`) erzeugt Musterrechnungen, liest die eingeb
 wieder aus und prüft Beträge, Pflichtangaben und den Prüfer selbst mit absichtlich kaputten
 Rechnungen – 56 Prüfungen. Er läuft bei jeder Änderung automatisch unter Windows, Linux und macOS.
 
-
 Mit `python selftest.py --offiziell` werden die Musterrechnungen zusätzlich mit dem unabhängigen
 Open-Source-Prüfwerkzeug [Mustang](https://github.com/ZUGFeRD/mustangproject) gegengeprüft:
 PDF/A-3 und alle offiziellen EN-16931-Regeln. Alle Musterrechnungen bestehen
 (19 %/7 %, Kleinunternehmer, 40 Positionen auf mehreren Seiten, ohne Bankverbindung mit Leitweg-ID).
+
+Vor der Veröffentlichung zusätzlich:
+- **Über 2.200 zufällig erzeugte Rechnungen** (1–25 Positionen, Kleinunternehmer, Rundungsfallen wie 0,335 €,
+  Beträge bis über 1 Mrd. €, Sonderzeichen, Käufer im Ausland), alle von Mustang als gültig bestätigt.
+  Bei den 2.120 Rechnungen mit dem endgültigen Stand kam der eingebaute Prüfer jedes Mal zum selben Ergebnis wie Mustang.
+- **52 fremde Test-Rechnungen** aus dem Mustang-Projekt (gültige und absichtlich fehlerhafte): Der
+  eingebaute Prüfer stimmt bei allen mit Mustang überein (gültig ↔ grün, ungültig ↔ nicht grün).
+  Formate, die er nicht prüfen kann (UBL, ZUGFeRD 1.0), meldet er als „nicht prüfbar“ statt als falsch.
 
 ## Gut zu wissen
 
@@ -68,13 +75,6 @@ PDF/A-3 und alle offiziellen EN-16931-Regeln. Alle Musterrechnungen bestehen
   Rechnungen ins Ausland mit Steuerumkehr (Reverse Charge).
 - Der eingebaute Prüfer deckt die häufigsten Fehler ab (eingebettet, Aufbau, Pflichtangaben, Beträge),
   aber nicht jede einzelne Regel der amtlichen Prüfung.
-
-Vor der Veröffentlichung zusätzlich:
-- **Über 2.200 zufällig erzeugte Rechnungen** (davon 2.120 mit dem endgültigen Stand, bei denen auch der eingebaute Prüfer jedes Mal mit Mustang übereinstimmte) (1–25 Positionen, Kleinunternehmer, Rundungsfallen wie 0,335 €,
-  Beträge bis über 1 Mrd. €, Sonderzeichen, Käufer im Ausland) – alle von Mustang als gültig bestätigt.
-- **52 fremde Test-Rechnungen** aus dem Mustang-Projekt (gültige und absichtlich fehlerhafte): Der
-  eingebaute Prüfer stimmt bei allen mit Mustang überein (gültig ↔ grün, ungültig ↔ nicht grün).
-  Formate, die er nicht prüfen kann (UBL, ZUGFeRD 1.0), meldet er als „nicht prüfbar“ statt als falsch.
 
 ## Ohne Gewähr
 
