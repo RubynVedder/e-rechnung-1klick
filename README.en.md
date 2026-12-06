@@ -2,6 +2,10 @@
 
 🇩🇪 [Deutsche Fassung](README.md)
 
+[![E-Rechnung 1-Klick – watch the demo video](https://img.youtube.com/vi/MFYnuzh5UIY/hqdefault.jpg)](https://youtu.be/MFYnuzh5UIY)
+
+**In 1½ minutes:** set up, write an invoice, PDF with embedded e-invoice, check invoices (🟢/🔴) – https://youtu.be/MFYnuzh5UIY
+
 Create and validate **e-invoices (ZUGFeRD / EN 16931)** – **free, no account, no internet**.
 Built for tradespeople, freelancers and small businesses in Germany.
 
