@@ -104,3 +104,7 @@ Structure: `model.py` (calculation with Decimal), `xml_cii.py` (ZUGFeRD XML, CII
 [factur-x](https://github.com/akretion/factur-x)), `validate.py` (independent validator),
 `server.py` (local server on 127.0.0.1 only, protected against requests from other websites).
 Bundled: DejaVu Sans font (free license) and sRGB colour profile (CC0), see `zugferd1click/assets/`.
+
+---
+
+Ideas, concepts and implementations in collaboration with Richel Vedder.

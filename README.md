@@ -105,3 +105,7 @@ Aufbau: `model.py` (Berechnung mit Decimal), `xml_cii.py` (ZUGFeRD-XML, CII D16B
 [factur-x](https://github.com/akretion/factur-x)), `validate.py` (unabhängiger Prüfer),
 `server.py` (lokaler Server nur auf 127.0.0.1, mit Schutz gegen Zugriffe fremder Webseiten).
 Mitgeliefert: Schrift DejaVu Sans (freie Lizenz) und sRGB-Farbprofil (CC0), siehe `zugferd1click/assets/`.
+
+---
+
+Ideen, Konzeptionen und Umsetzungen in Zusammenarbeit mit Richel Vedder.
