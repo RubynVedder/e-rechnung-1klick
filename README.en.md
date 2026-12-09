@@ -2,7 +2,7 @@
 
 🇩🇪 [Deutsche Fassung](README.md)
 
-[![E-Rechnung 1-Klick – watch the demo video](https://img.youtube.com/vi/hC2hPkffilI/hqdefault.jpg)](https://youtu.be/hC2hPkffilI)
+[![E-Rechnung 1-Klick – watch the video](https://img.youtube.com/vi/hC2hPkffilI/hqdefault.jpg)](https://youtu.be/hC2hPkffilI)
 
 **In 1½ minutes:** set up, write an invoice, PDF with embedded e-invoice, check invoices (🟢/🔴) – https://youtu.be/hC2hPkffilI
 

@@ -2,7 +2,7 @@
 
 🇬🇧 [English version](README.en.md)
 
-[![E-Rechnung 1-Klick – Demo-Video ansehen](https://img.youtube.com/vi/hC2hPkffilI/hqdefault.jpg)](https://youtu.be/hC2hPkffilI)
+[![E-Rechnung 1-Klick – Video ansehen](https://img.youtube.com/vi/hC2hPkffilI/hqdefault.jpg)](https://youtu.be/hC2hPkffilI)
 
 **In 1½ Minuten:** einrichten, Rechnung schreiben, PDF mit eingebetteter E-Rechnung, Rechnungen prüfen (🟢/🔴) – https://youtu.be/hC2hPkffilI
 
