@@ -135,6 +135,8 @@ def render_visual(r):
     if r.kleinunternehmer:
         from .model import KLEINUNTERNEHMER_TEXT
         texte.append(KLEINUNTERNEHMER_TEXT)
+    if r.steuerart_text:
+        texte.append(r.steuerart_text + (f" USt-IdNr. Empfänger: {r.kaeufer.ust_id}" if r.kaeufer.ust_id else ""))
     if r.faellig:
         texte.append(f"Bitte überweisen Sie den Betrag bis zum {_de(r.faellig)} unter Angabe der "
                      f"Rechnungsnummer {r.nummer}.")

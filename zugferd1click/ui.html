@@ -71,6 +71,8 @@ footer{text-align:center;color:#888;font-size:12px;margin:30px 0}
       <label>Ort *<input id="k_ort"></label>
       <label>Land<select id="k_land"><option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option><option value="NL">Niederlande</option><option value="BE">Belgien</option><option value="LU">Luxemburg</option><option value="FR">Frankreich</option><option value="PL">Polen</option><option value="DK">Dänemark</option></select></label>
       <label>E-Mail (freiwillig)<input id="k_email" type="email"></label>
+      <label class="ust">USt-IdNr. des Empfängers (bei Reverse-Charge / EU)<input id="k_ust" placeholder="z. B. ATU12345678"></label>
+      <label class="ust">Steuerart bei 0 %<select id="steuerart"><option value="">Normal (0 % = Nullsatz)</option><option value="AE">Reverse-Charge (§ 13b UStG)</option><option value="K">Innergemeinschaftliche Lieferung (EU)</option></select></label>
       <label>Leitweg-ID / Bestellnummer (freiwillig)<input id="leitweg" placeholder="nur wenn der Kunde eine verlangt"></label>
     </div>
   </div>
@@ -139,7 +141,7 @@ footer{text-align:center;color:#888;font-size:12px;margin:30px 0}
 const $=id=>document.getElementById(id);
 let S={}, EINH=[];
 const H={'Content-Type':'application/json','X-ZF1':'1'};
-const zahl=s=>{s=String(s||'').trim().replace(/\s/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isNaN(n)?0:n};
+const zahl=s=>{s=String(s||'').trim().replace(/\s/g,'');if(s.includes(',')&&s.includes('.'))s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else if(s.includes(','))s=s.replace(',','.');else if(/^[+-]?[1-9]\d{0,2}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=parseFloat(s);return isNaN(n)?0:n};
 const eur=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -202,8 +204,8 @@ $('speichern').onclick=async()=>{
 $('erstellen').onclick=async()=>{
   $('fehler_neu').innerHTML='';$('ergebnis_neu').innerHTML='';
   const daten={nummer:$('nummer').value,datum:$('datum').value,leistungsdatum:$('leistungsdatum').value,faellig:$('faellig').value,
-    leitweg_id:$('leitweg').value,verkaeufer:S.verkaeufer,iban:S.iban,bic:S.bic,kontoinhaber:S.kontoinhaber,kleinunternehmer:S.kleinunternehmer,
-    kaeufer:{name:$('k_name').value,strasse:$('k_strasse').value,plz:$('k_plz').value,ort:$('k_ort').value,land:$('k_land').value,email:$('k_email').value},
+    leitweg_id:$('leitweg').value,verkaeufer:S.verkaeufer,iban:S.iban,bic:S.bic,kontoinhaber:S.kontoinhaber,kleinunternehmer:S.kleinunternehmer,steuerart:$('steuerart').value,
+    kaeufer:{name:$('k_name').value,strasse:$('k_strasse').value,plz:$('k_plz').value,ort:$('k_ort').value,land:$('k_land').value,email:$('k_email').value,ust_id:$('k_ust').value},
     positionen:positionen()};
   $('erstellen').disabled=true;
   try{

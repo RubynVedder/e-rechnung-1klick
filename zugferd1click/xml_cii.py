@@ -61,6 +61,8 @@ def build(r):
     if r.kleinunternehmer:
         from .model import KLEINUNTERNEHMER_TEXT
         x.append(f"<ram:IncludedNote><ram:Content>{e(KLEINUNTERNEHMER_TEXT)}</ram:Content></ram:IncludedNote>")
+    if r.steuerart_text:
+        x.append(f"<ram:IncludedNote><ram:Content>{e(r.steuerart_text)}</ram:Content></ram:IncludedNote>")
     if r.hinweis:
         x.append(f"<ram:IncludedNote><ram:Content>{e(r.hinweis)}</ram:Content></ram:IncludedNote>")
     x += ["</rsm:ExchangedDocument>", "<rsm:SupplyChainTradeTransaction>"]
@@ -88,7 +90,11 @@ def build(r):
         x.append(f"<ram:BuyerReference>{e(r.leitweg_id)}</ram:BuyerReference>")
     x += [partei("SellerTradeParty", r.verkaeufer, verkaeufer=True), partei("BuyerTradeParty", r.kaeufer),
           "</ram:ApplicableHeaderTradeAgreement>",
-          "<ram:ApplicableHeaderTradeDelivery><ram:ActualDeliverySupplyChainEvent>"
+          "<ram:ApplicableHeaderTradeDelivery>"
+          + (f"<ram:ShipToTradeParty><ram:PostalTradeAddress><ram:CountryID>{e(r.kaeufer.land or 'DE')}"
+             "</ram:CountryID></ram:PostalTradeAddress></ram:ShipToTradeParty>"
+             if r.steuerart == "K" and not r.kleinunternehmer else "")  # BR-IC-12: Lieferland Pflicht
+          + "<ram:ActualDeliverySupplyChainEvent>"
           f"<ram:OccurrenceDateTime>{datum(r.leistungsdatum or r.datum)}</ram:OccurrenceDateTime>"
           "</ram:ActualDeliverySupplyChainEvent></ram:ApplicableHeaderTradeDelivery>",
           "<ram:ApplicableHeaderTradeSettlement>",
@@ -112,6 +118,8 @@ def build(r):
               "<ram:TypeCode>VAT</ram:TypeCode>"]
         if g["kategorie"] == "E":
             x.append(f"<ram:ExemptionReason>{e(BEFREIUNG)}</ram:ExemptionReason>")
+        elif g["kategorie"] in ("AE", "K"):  # BR-AE-10 / BR-IC-10: Befreiungsgrund Pflicht
+            x.append(f"<ram:ExemptionReason>{e(r.steuerart_text)}</ram:ExemptionReason>")
         x += [f"<ram:BasisAmount>{betrag(g['basis'])}</ram:BasisAmount>",
               f"<ram:CategoryCode>{g['kategorie']}</ram:CategoryCode>",
               f"<ram:RateApplicablePercent>{satz(g['satz'])}</ram:RateApplicablePercent>",

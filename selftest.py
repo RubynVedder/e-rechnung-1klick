@@ -90,6 +90,9 @@ def main():
     check("Kaufmännische Rundung: 3 × 0,335 = 1,01 (nicht 1,00)", r2.netto == Decimal("1.01"), str(r2.netto))
     check("Eingaben „1.234,50“, „12,5“ und „7.5“ werden richtig gelesen",
           (d("1.234,50"), d("12,5"), d("7.5")) == (Decimal("1234.50"), Decimal("12.5"), Decimal("7.5")))
+    check("Tausenderpunkt ohne Komma: „1.234“ = 1234, „12.500“ = 12500, „1,234.50“ = 1234.50",
+          (d("1.234"), d("12.500"), d("1,234.50"), d("0.335")) ==
+          (Decimal("1234"), Decimal("12500"), Decimal("1234.50"), Decimal("0.335")))
     check("IBAN-Prüfziffer: gültige erkannt, Zahlendreher abgelehnt",
           iban_ok("DE89370400440532013000") and not iban_ok("DE89370400440532013001"))
 
@@ -116,6 +119,25 @@ def main():
     check("Kleinunternehmer: Steuerkategorie E mit Befreiungsgrund, Steuer 0,00",
           b"<ram:CategoryCode>E</ram:CategoryCode>" in xk and b"ExemptionReason" in xk
           and b"<ram:TaxTotalAmount currencyID=\"EUR\">0.00<" in xk)
+    rc_v = dict(VERK, ust_id="DE123456789")
+    rc_k = dict(KAEUF, land="AT", ust_id="ATU12345678")
+    rc_pos = [dict(p, steuersatz=0) for p in POS]
+    for code, wort in (("AE", "13b"), ("K", "6a")):
+        r = aus_dict(daten(steuerart=code, verkaeufer=rc_v, kaeufer=rc_k, positionen=rc_pos))
+        check(f"[{code}] Eingabe ohne Fehler, Steuer 0,00", not r.pruefe_eingabe() and r.steuer == 0,
+              "; ".join(r.pruefe_eingabe()))
+        pdf, xml = erzeuge_pdf(r)
+        muster[f"Steuerart {code}"] = pdf
+        erg = pruefe_datei(pdf)
+        check(f"[{code}] Kategorie {code} mit Befreiungsgrund, Hinweis in XML, Prüfer GRUEN",
+              f"<ram:CategoryCode>{code}</ram:CategoryCode>".encode() in xml and wort.encode() in xml
+              and b"ExemptionReason" in xml and erg.ampel == "GRUEN", "; ".join(titel(erg)))
+    r = aus_dict(daten(steuerart="AE", kaeufer=dict(KAEUF), positionen=rc_pos))
+    check("Reverse-Charge ohne USt-IdNr. von Käufer/Verkäufer → Eingabefehler",
+          sum("USt-IdNr." in f for f in r.pruefe_eingabe()) == 2)
+    r = aus_dict(daten(steuerart="AE", verkaeufer=rc_v, kaeufer=rc_k))
+    check("Reverse-Charge mit 19-%-Positionen → Eingabefehler",
+          any("alle Positionen 0 %" in f for f in r.pruefe_eingabe()))
     check("Ohne USt-IdNr. steht die Steuernummer als Verkäuferkennung (BR-CO-26)",
           b"<ram:ID>123/456/78901</ram:ID>" in xk)
     xv = build(aus_dict(daten(verkaeufer=dict(VERK, steuernummer="", ust_id="DE123456789"))))

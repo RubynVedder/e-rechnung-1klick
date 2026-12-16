@@ -1,6 +1,7 @@
 """Rechnungsdaten und Berechnung. Alles mit Decimal und kaufmännischer Rundung auf Cent,
 damit Netto + USt = Brutto immer centgenau stimmt."""
 from dataclasses import dataclass, field
+import re
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 CENT = Decimal("0.01")
@@ -13,15 +14,26 @@ EINHEITEN = {
 }
 STEUERSAETZE = (Decimal("19"), Decimal("7"), Decimal("0"))
 KLEINUNTERNEHMER_TEXT = "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet."
+# Steuerart für 0-%-Positionen (ohne Kleinunternehmer): Code → (Hinweis auf Rechnung / Befreiungsgrund)
+STEUERARTEN = {
+    "": None,  # normal: 0 % = Z (Nullsatz, z. B. PV-Anlage § 12 Abs. 3 UStG)
+    "AE": "Steuerschuldnerschaft des Leistungsempfängers (Reverse-Charge, § 13b UStG).",
+    "K": "Steuerfreie innergemeinschaftliche Lieferung (§ 4 Nr. 1b i. V. m. § 6a UStG).",
+}
 
 
 def d(x, name="Wert"):
     """Zahl aus Eingabe (auch „1.234,50“ oder „12,5“) sicher in Decimal umwandeln."""
     if isinstance(x, Decimal):
         return x
-    s = str(x).strip().replace(" ", "")
-    if "," in s:
-        s = s.replace(".", "").replace(",", ".")
+    s = str(x).strip().replace(" ", "").replace("\u00a0", "")
+    if "," in s and "." in s:
+        # beide Trenner: der letzte ist das Dezimalzeichen („1.234,50“ oder „1,234.50“)
+        s = s.replace(".", "").replace(",", ".") if s.rfind(",") > s.rfind(".") else s.replace(",", "")
+    elif "," in s:
+        s = s.replace(",", ".")
+    elif re.fullmatch(r"[+-]?[1-9]\d{0,2}(\.\d{3})+", s):
+        s = s.replace(".", "")  # deutscher Tausenderpunkt: „1.234“ = 1234, nicht 1,234
     try:
         return Decimal(s)
     except InvalidOperation:
@@ -71,6 +83,7 @@ class Rechnung:
     kaeufer: Partei
     positionen: list
     kleinunternehmer: bool = False
+    steuerart: str = ""     # "" | "AE" (Reverse-Charge) | "K" (innergemeinschaftlich), nur für 0-%-Positionen
     iban: str = ""
     bic: str = ""
     kontoinhaber: str = ""
@@ -95,7 +108,13 @@ class Rechnung:
     def kategorie(self, satz):
         if self.kleinunternehmer:
             return "E"          # steuerbefreit (Kleinunternehmer)
-        return "S" if satz > 0 else "Z"
+        if satz > 0:
+            return "S"
+        return self.steuerart or "Z"
+
+    @property
+    def steuerart_text(self):
+        return None if self.kleinunternehmer else STEUERARTEN.get(self.steuerart)
 
     @property
     def netto(self):
@@ -137,6 +156,15 @@ class Rechnung:
                            (self.faellig, "Zahlungsziel")):
             if wert and not _iso(wert):
                 f.append(f"{name}: bitte als Datum angeben (z. B. 2026-12-05)")
+        if self.steuerart not in STEUERARTEN:
+            f.append(f"Unbekannte Steuerart „{self.steuerart}“")
+        elif self.steuerart and not self.kleinunternehmer:
+            if any(p.steuersatz != 0 for p in self.positionen):
+                f.append("Bei Reverse-Charge / innergemeinschaftlicher Lieferung müssen alle Positionen 0 % haben")
+            if not self.kaeufer.ust_id:
+                f.append("USt-IdNr. des Empfängers fehlt (Pflicht bei Reverse-Charge / EU-Lieferung)")
+            if not self.verkaeufer.ust_id:
+                f.append("Ihre USt-IdNr. fehlt (Pflicht bei Reverse-Charge / EU-Lieferung)")
         if self.iban and not iban_ok(self.iban):
             f.append("IBAN ist ungültig (Prüfziffer stimmt nicht)")
         return f
@@ -176,6 +204,7 @@ def aus_dict(data):
         leistungsdatum=data.get("leistungsdatum", "") or data.get("datum", ""),
         faellig=data.get("faellig", ""), verkaeufer=partei(data.get("verkaeufer", {})),
         kaeufer=partei(data.get("kaeufer", {})), positionen=pos, kleinunternehmer=ku,
+        steuerart="" if ku else str(data.get("steuerart", "") or "").strip().upper(),
         iban=str(data.get("iban", "")).replace(" ", "").upper(), bic=str(data.get("bic", "")).strip(),
         kontoinhaber=str(data.get("kontoinhaber", "") or data.get("verkaeufer", {}).get("name", "")).strip(),
         leitweg_id=str(data.get("leitweg_id", "")).strip(), hinweis=str(data.get("hinweis", "")).strip())
