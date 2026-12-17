@@ -6,7 +6,7 @@
 
 Claude: Lies diese Datei **direkt aus dem Repo** (nicht aus einem kopierten Chat-Text – dort können
 Befehle umgebrochen sein). Ziel: `E-Rechnung-1-Klick.exe` bauen, testen und an das GitHub-Release
-`v1.0.0` anhängen.
+`v1.1.0` anhängen.
 
 ## Regeln
 
@@ -37,7 +37,7 @@ py -3.12 --version
 cd $HOME\Desktop
 git clone https://github.com/RubynVedder/e-rechnung-1klick.git
 cd e-rechnung-1klick
-git checkout v1.0.0
+git checkout v1.1.0
 ```
 
 ## 2 · Umgebung und Selbsttest
@@ -48,9 +48,9 @@ py -3.12 -m venv .venv
 $env:PYTHONIOENCODING = "utf-8"
 .\.venv\Scripts\python selftest.py
 ```
-**Richtig ist genau:** letzte Zeile `56/56 Prüfungen bestanden`. Davor steht im Abschnitt 6 die Zeile
+**Richtig ist genau:** letzte Zeile `63/63 Prüfungen bestanden`. Davor steht im Abschnitt 6 die Zeile
 `– übersprungen (mit --offiziell starten)` – das ist gewollt und zählt nicht mit. Jede andere
-Zahl (z. B. 54/55) = anhalten und melden.
+Zahl (z. B. 62/63) = anhalten und melden.
 
 ## 3 · .exe bauen
 
@@ -129,8 +129,8 @@ Richtig: in der Ausgabe `isCompliant=true` und als letzte Zusammenfassung `<summ
 ```powershell
 $h = (Get-FileHash dist\E-Rechnung-1-Klick.exe -Algorithm SHA256).Hash.ToLower()
 "$h  E-Rechnung-1-Klick.exe" | Set-Content -Encoding ascii dist\E-Rechnung-1-Klick.exe.sha256
-gh release upload v1.0.0 dist\E-Rechnung-1-Klick.exe dist\E-Rechnung-1-Klick.exe.sha256 -R RubynVedder/e-rechnung-1klick
-gh release view v1.0.0 -R RubynVedder/e-rechnung-1klick
+gh release upload v1.1.0 dist\E-Rechnung-1-Klick.exe dist\E-Rechnung-1-Klick.exe.sha256 -R RubynVedder/e-rechnung-1klick
+gh release view v1.1.0 -R RubynVedder/e-rechnung-1klick
 ```
 Prüfen, dass der Link die .exe liefert (Statuscode 200 nach Weiterleitung):
 ```powershell
@@ -139,6 +139,6 @@ Prüfen, dass der Link die .exe liefert (Statuscode 200 nach Weiterleitung):
 
 ## 8 · Rückmeldung an Rubyn
 
-Kurz zusammenfassen: Selbsttest (56/56?), Größe und SHA-256 der .exe, Ergebnis Schritt 4 und 6,
+Kurz zusammenfassen: Selbsttest (63/63?), Größe und SHA-256 der .exe, Ergebnis Schritt 4 und 6,
 Rubyns Bestätigung zu Schritt 5, Link zum Release. Rubyn gibt das an Claude Code (Linux) weiter; dort
 wird die Download-Seite auf „Windows-Version verfügbar“ umgestellt.
