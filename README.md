@@ -52,7 +52,7 @@ Die fertigen Rechnungen liegen im Ordner `output/`.
 
 Der Selbsttest (`python selftest.py`) erzeugt Musterrechnungen, liest die eingebettete E-Rechnung
 wieder aus und prüft Beträge, Pflichtangaben und den Prüfer selbst mit absichtlich kaputten
-Rechnungen – 56 Prüfungen. Er läuft bei jeder Änderung automatisch unter Windows, Linux und macOS.
+Rechnungen – 63 Prüfungen (70 mit `--offiziell`). Er läuft bei jeder Änderung automatisch unter Windows, Linux und macOS.
 
 Mit `python selftest.py --offiziell` werden die Musterrechnungen zusätzlich mit dem unabhängigen
 Open-Source-Prüfwerkzeug [Mustang](https://github.com/ZUGFeRD/mustangproject) gegengeprüft:
@@ -77,8 +77,9 @@ Vor der Veröffentlichung zusätzlich:
   bitte dort erfragen.
 - **Ohne USt-IdNr.** wird Ihre Steuernummer zusätzlich als Verkäuferkennung eingetragen, weil die Norm
   eine Kennung des Verkäufers verlangt.
-- **Nicht unterstützt:** Gutschriften, Rabatte/Zuschläge auf die ganze Rechnung, Fremdwährungen,
-  Rechnungen ins Ausland mit Steuerumkehr (Reverse Charge).
+- **Nicht unterstützt:** Gutschriften, Rabatte/Zuschläge auf die ganze Rechnung, Fremdwährungen.
+- **Reverse Charge (§ 13b UStG) und innergemeinschaftliche Lieferung** werden seit Version 1.1.0 unterstützt:
+  alle Positionen mit 0 %, die USt-IdNr. von Ihnen und vom Empfänger ist dann Pflicht.
 - Der eingebaute Prüfer deckt die häufigsten Fehler ab (eingebettet, Aufbau, Pflichtangaben, Beträge),
   aber nicht jede einzelne Regel der amtlichen Prüfung.
 

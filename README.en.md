@@ -50,7 +50,7 @@ Finished invoices are stored in the `output/` folder.
 ## Verified
 
 The self-test (`python selftest.py`) generates sample invoices, reads the embedded e-invoice back and checks
-amounts, mandatory fields and the validator itself with deliberately broken invoices – 56 checks. It runs
+amounts, mandatory fields and the validator itself with deliberately broken invoices – 63 checks (70 with `--offiziell`). It runs
 automatically on every change on Windows, Linux and macOS.
 
 With `python selftest.py --offiziell` the sample invoices are additionally cross-checked with the independent
@@ -77,8 +77,9 @@ Before release, additionally:
   accepts ZUGFeRD.
 - **Without a VAT ID** your tax number is additionally entered as the seller identifier, because the
   standard requires one.
-- **Not supported:** credit notes, document-level discounts/charges, foreign currencies, cross-border
-  invoices with reverse charge.
+- **Not supported:** credit notes, document-level discounts/charges, foreign currencies.
+- **Reverse charge (§ 13b UStG) and intra-community supplies** are supported since version 1.1.0: all line items
+  at 0 %, and the VAT IDs of both you and the recipient are mandatory.
 - The built-in validator covers the most common errors (embedding, structure, mandatory fields, amounts),
   but not every single rule of the official validation.
 
