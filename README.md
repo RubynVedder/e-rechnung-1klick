@@ -11,7 +11,7 @@ ohne Internet**. Für Handwerker, Selbstständige und kleine Betriebe.
 
 Sie tippen Ihre Rechnung in ein einfaches Formular, klicken auf **„E-Rechnung erstellen“** und
 bekommen eine PDF-Rechnung, die wie gewohnt aussieht – mit der maschinenlesbaren E-Rechnung
-eingebettet. Jede Buchhaltungssoftware kann sie automatisch einlesen.
+eingebettet. Buchhaltungssoftware mit ZUGFeRD-Unterstützung kann sie einlesen.
 
 ## Was es kann
 

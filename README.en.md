@@ -10,7 +10,7 @@ Create and validate **e-invoices (ZUGFeRD / EN 16931)** – **free, no account, 
 Built for tradespeople, freelancers and small businesses in Germany.
 
 You type your invoice into a simple form, click **“E-Rechnung erstellen”** and get a PDF invoice that looks
-as usual – with the machine-readable e-invoice embedded. Any accounting software can import it automatically.
+as usual – with the machine-readable e-invoice embedded. Accounting software with ZUGFeRD support can import it.
 
 > The app and the invoices are in German, because the German e-invoicing mandate is its use case.
 
