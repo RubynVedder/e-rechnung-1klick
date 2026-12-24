@@ -2,9 +2,9 @@
 
 🇬🇧 [English version](README.en.md)
 
-[![E-Rechnung 1-Klick – Video ansehen](https://img.youtube.com/vi/hC2hPkffilI/hqdefault.jpg)](https://youtu.be/hC2hPkffilI)
+[![E-Rechnung 1-Klick – Video ansehen](https://img.youtube.com/vi/HB4d86fNUZ8/hqdefault.jpg)](https://youtu.be/HB4d86fNUZ8)
 
-**In 1½ Minuten:** einrichten, Rechnung schreiben, PDF mit eingebetteter E-Rechnung, Rechnungen prüfen (🟢/🔴) – https://youtu.be/hC2hPkffilI
+**In 1½ Minuten:** einrichten, Rechnung schreiben, PDF mit eingebetteter E-Rechnung, Rechnungen prüfen (🟢/🔴) – https://youtu.be/HB4d86fNUZ8
 
 Gültige **E-Rechnungen (ZUGFeRD / EN 16931)** erstellen und prüfen – **kostenlos, ohne Konto,
 ohne Internet**. Für Handwerker, Selbstständige und kleine Betriebe.
