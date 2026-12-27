@@ -52,7 +52,7 @@ Die fertigen Rechnungen liegen im Ordner `output/`.
 
 Der Selbsttest (`python selftest.py`) erzeugt Musterrechnungen, liest die eingebettete E-Rechnung
 wieder aus und prüft Beträge, Pflichtangaben und den Prüfer selbst mit absichtlich kaputten
-Rechnungen – 63 Prüfungen (70 mit `--offiziell`). Er läuft bei jeder Änderung automatisch unter Windows, Linux und macOS.
+Rechnungen – 63 Prüfungen (70 mit `--offiziell`). Er läuft bei jeder Änderung automatisch unter Windows und Linux.
 
 Mit `python selftest.py --offiziell` werden die Musterrechnungen zusätzlich mit dem unabhängigen
 Open-Source-Prüfwerkzeug [Mustang](https://github.com/ZUGFeRD/mustangproject) gegengeprüft:

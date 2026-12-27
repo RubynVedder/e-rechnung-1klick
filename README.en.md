@@ -51,7 +51,7 @@ Finished invoices are stored in the `output/` folder.
 
 The self-test (`python selftest.py`) generates sample invoices, reads the embedded e-invoice back and checks
 amounts, mandatory fields and the validator itself with deliberately broken invoices – 63 checks (70 with `--offiziell`). It runs
-automatically on every change on Windows, Linux and macOS.
+automatically on every change on Windows and Linux.
 
 With `python selftest.py --offiziell` the sample invoices are additionally cross-checked with the independent
 open-source validator [Mustang](https://github.com/ZUGFeRD/mustangproject): PDF/A-3 and all official
